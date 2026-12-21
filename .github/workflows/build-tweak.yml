@@ -1,0 +1,21 @@
+name: Build iOS Tweak (TrollFools)
+on: {workflow_dispatch: null, push: {branches: [main], paths: ["clients/ios/tweak/**", ".github/workflows/build-tweak.yml"]}}
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      - name: Build tweak dylib
+        working-directory: clients/ios/tweak
+        run: bash build_tweak.sh
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: FaceSwapTweak
+          path: clients/ios/tweak/libFaceSwapTweak.dylib
+          if-no-files-found: error
