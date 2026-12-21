@@ -1,5 +1,5 @@
 name: Build iOS Tweak (TrollFools)
-on: {workflow_dispatch: null, push: {branches: [main], paths: ["clients/ios/tweak/**", ".github/workflows/build-tweak.yml"]}}
+on: {workflow_dispatch: null}
 permissions: {contents: write}
 jobs:
   build:
@@ -8,6 +8,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Unpack tweak source
+        run: python3 -c "import base64,tarfile,io; tarfile.open(fileobj=io.BytesIO(base64.b64decode(open('tweak_payload.b64').read())),mode='r:gz').extractall('.')"
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
       - name: Build tweak dylib
